@@ -74,20 +74,23 @@
 
     <button onclick="sendPrompt()">Send</button>
 
-    <div id="response">
-        AI response will appear here...
-    </div>
+    <div id="chatHistory">
+    <p><strong>Conversation History</strong></p>
+</div>
 
+<div id="response">
+    AI response will appear here...
 </div>
 
 <script>
 
 async function sendPrompt() {
 
-    const prompt = document.getElementById("prompt").value;
+    const prompt = document.getElementById("prompt").value.trim();
     const responseBox = document.getElementById("response");
+    const chatHistory = document.getElementById("chatHistory");
 
-    if (!prompt.trim()) {
+    if (!prompt) {
         responseBox.innerText = "Please enter a prompt.";
         return;
     }
@@ -112,7 +115,21 @@ async function sendPrompt() {
 
         const data = await response.json();
 
+        // Add user message
+        const userMessage = document.createElement("p");
+        userMessage.innerText = "You: " + prompt;
+        chatHistory.appendChild(userMessage);
+
+        // Add AI response
+        const aiMessage = document.createElement("p");
+        aiMessage.innerText = "AI: " + data.response;
+        chatHistory.appendChild(aiMessage);
+
+        // Show latest response
         responseBox.innerText = data.response;
+
+        // Clear input box
+        document.getElementById("prompt").value = "";
 
     } catch (error) {
 
