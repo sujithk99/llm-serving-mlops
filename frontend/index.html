@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My AI Assistant</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 600px;
+            max-width: 90%;
+            margin: 60px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        #prompt {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            box-sizing: border-box;
+            margin-top: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            resize: vertical;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        #response {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f1f1f1;
+            border-radius: 8px;
+            min-height: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>🤖 My AI Assistant</h1>
+
+    <textarea id="prompt" placeholder="Ask something..."></textarea>
+
+    <button onclick="sendPrompt()">Send</button>
+
+    <div id="chatHistory">
+    <p><strong>Conversation History</strong></p>
+</div>
+
+<div id="response">
+    AI response will appear here...
+</div>
+
+<script>
+
+async function sendPrompt() {
+
+    const prompt = document.getElementById("prompt").value.trim();
+    const responseBox = document.getElementById("response");
+    const chatHistory = document.getElementById("chatHistory");
+
+    if (!prompt) {
+        responseBox.innerText = "Please enter a prompt.";
+        return;
+    }
+
+    responseBox.innerText = "Thinking...";
+
+    try {
+
+        const response = await fetch("http://localhost:8000/invocations", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                prompt: prompt
+            })
+
+        });
+
+        const data = await response.json();
+
+        // Add user message
+        const userMessage = document.createElement("p");
+        userMessage.innerText = "You: " + prompt;
+        chatHistory.appendChild(userMessage);
+
+        // Add AI response
+        const aiMessage = document.createElement("p");
+        aiMessage.innerText = "AI: " + data.response;
+        chatHistory.appendChild(aiMessage);
+
+        // Show latest response
+        responseBox.innerText = data.response;
+
+        // Clear input box
+        document.getElementById("prompt").value = "";
+
+    } catch (error) {
+
+        responseBox.innerText =
+            "Could not connect to the AI server.";
+
+        console.error(error);
+    }
+}
+
+</script>
+
+</body>
+</html>
